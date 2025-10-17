@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home - Weather App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap');
+
+        :root{
+            --panel-bg: rgba(6,10,24,0.55);
+            --accent-1: rgba(69,123,255,0.14);
+            --accent-2: rgba(163,94,255,0.10);
+            --neon: #7c3aed;
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            color: #e6eef8;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background: linear-gradient(180deg, #020617 0%, #001129 40%, #001a2e 100%);
+            overflow: hidden;
+        }
+
+        body::before,
+        body::after{
+            content: "";
+            position: fixed;
+            inset: -20%;
+            z-index: 0;
+            filter: blur(80px);
+            opacity: 0.9;
+            pointer-events: none;
+            mix-blend-mode: screen;
+            animation: float 12s linear infinite alternate;
+        }
+        body::before{
+            background: radial-gradient(circle at 20% 30%, rgba(58,140,255,0.22), transparent 15%),
+                        radial-gradient(circle at 80% 70%, rgba(124,58,237,0.18), transparent 15%);
+            transform: scale(1);
+        }
+        body::after{
+            background: radial-gradient(circle at 30% 80%, rgba(0,230,255,0.06), transparent 12%),
+                        radial-gradient(circle at 85% 20%, rgba(255,80,181,0.05), transparent 12%);
+            animation-duration: 18s;
+            transform: scale(1.1);
+            opacity: 0.75;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(-6%) rotate(0deg) scale(1); }
+            50% { transform: translateY(6%) rotate(6deg) scale(1.03); }
+            100% { transform: translateY(-4%) rotate(-3deg) scale(1); }
+        }
+
+        /* Subtle grid / scanline overlay */
+        body::selection { background: rgba(124,58,237,0.25); }
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.0));
+            background-size: 30px 30px, 30px 30px, 100% 100%;
+            pointer-events: none;
+            mix-blend-mode: overlay;
+            opacity: 0.55;
+            animation: gridShift 40s linear infinite;
+        }
+        @keyframes gridShift {
+            0% { transform: translate(0,0); }
+            50% { transform: translate(18px,-6px); }
+            100% { transform: translate(0,0); }
+        }
+
+        /* Backdrop (glass) card */
+        .backdrop {
+            position: relative;
+            z-index: 2;
+            background: linear-gradient(180deg, rgba(8,12,26,0.62), rgba(6,10,24,0.5));
+            border-radius: 14px;
+            padding: 2.5rem;
+            box-shadow:
+                0 8px 40px rgba(4,8,20,0.6),
+                0 0 40px rgba(124,58,237,0.06);
+            border: 1px solid rgba(255,255,255,0.04);
+            backdrop-filter: blur(8px) saturate(120%);
+            -webkit-backdrop-filter: blur(8px) saturate(120%);
+            overflow: hidden;
+            max-width: 44rem;
+        }
+
+        .container-accent{
+            position: absolute;
+            inset: -1px;
+            z-index: -1;
+            pointer-events: none;
+        }
+        .container-accent::before{
+            content: "";
+            position: absolute;
+            inset: -40%;
+            background: linear-gradient(120deg, rgba(124,58,237,0.06), rgba(59,130,246,0.05));
+            filter: blur(30px);
+            mix-blend-mode: screen;
+        }
+
+        h1 { font-weight: 800; color: #eaf1ff; letter-spacing: -0.02em; }
+        p { color: rgba(230,238,248,0.86); }
+
+        /* Modern button neon glow */
+        .modern-btn {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.18s cubic-bezier(.4,0,.2,1), box-shadow 0.18s;
+            border-radius: 12px;
+            box-shadow: 0 6px 28px rgba(0,0,0,0.45);
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+        .modern-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 40px rgba(124,58,237,0.12);
+        }
+        .modern-btn:before{
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.02), transparent);
+            pointer-events: none;
+            mix-blend-mode: overlay;
+        }
+        .modern-btn[data-variant="neon"]{
+            background: linear-gradient(90deg, rgba(124,58,237,0.95), rgba(59,130,246,0.95));
+            color: white;
+            box-shadow: 0 6px 30px rgba(124,58,237,0.18), 0 2px 8px rgba(59,130,246,0.08);
+        }
+        .modern-btn[data-variant="neon"]:hover{
+            box-shadow: 0 26px 70px rgba(124,58,237,0.14), 0 10px 30px rgba(59,130,246,0.08);
+        }
+
+        /* responsive tweaks */
+        @media (max-width: 640px){
+            .backdrop { padding: 1.5rem; margin: 1rem; border-radius: 12px; }
+            .modern-btn { border-radius: 10px; }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+    <div class="grid-overlay" aria-hidden="true"></div>
+    <div class="backdrop p-10 rounded shadow-lg max-w-xl text-center">
+        <div class="container-accent" aria-hidden="true"></div>
+        <h1 class="text-4xl font-bold mb-6">Welcome to Weather App</h1>
+        <p class="mb-8 text-lg">Choose what you want to do:</p>
+        <div class="flex flex-col gap-6 items-center">
+            <a href="{{ url_for('get_weather') }}"
+               class="modern-btn w-64 px-7 py-4 bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white font-semibold shadow-lg text-lg tracking-wide">
+                Get Current Weather
+            </a>
+            <form action="{{ url_for('historical', city='London') }}" method="get" class="w-64">
+                <button type="submit"
+                    class="modern-btn w-full px-7 py-4 bg-gradient-to-r from-purple-500 via-purple-600 to-purple-700 hover:from-purple-600 hover:to-purple-800 text-white font-semibold shadow-lg text-lg tracking-wide">
+                    View Historical Data
+                </button>
+            </form>
+            <a href="{{ url_for('about') }}"
+               class="modern-btn w-64 px-7 py-4 bg-gradient-to-r from-green-400 via-green-500 to-green-600 hover:from-green-500 hover:to-green-700 text-white font-semibold shadow-lg text-lg tracking-wide">
+                About
+            </a>
+        </div>
+    </div>
+</body>
+</html>

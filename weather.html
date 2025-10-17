@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      height: 100vh;
+      color: white;
+      /* background set inline using bg_url */
+    }
+    .backdrop {
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(12px);
+    }
+    .shadow-text {
+      text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+    }
+  </style>
+
+  {# choose internet-hosted images (Unsplash examples) #}
+  {% set bg_url = 'https://images.unsplash.com/photo-1501973801540-537f08ccae7d?auto=format&fit=crop&w=1600&q=80' %}
+  {% if weather %}
+    {% set cond = weather.condition | lower %}
+    {% if 'rain' in cond or 'drizzle' in cond or 'shower' in cond %}
+      {% set bg_url = 'https://images.unsplash.com/photo-1501594907352-04cda38ebc29?auto=format&fit=crop&w=1600&q=80' %}
+    {% elif 'cloud' in cond or 'overcast' in cond %}
+      {% set bg_url = 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1600&q=80' %}
+    {% elif 'snow' in cond or 'sleet' in cond or 'blizzard' in cond %}
+      {% set bg_url = 'https://images.unsplash.com/photo-1482192596544-9eb780fc7f66?auto=format&fit=crop&w=1600&q=80' %}
+    {% elif 'mist' in cond or 'fog' in cond or 'haze' in cond %}
+      {% set bg_url = 'https://images.unsplash.com/photo-1482192596544-9eb780fc7f66?auto=format&fit=crop&w=1600&q=80' %}
+    {% elif 'clear' in cond or 'sun' in cond %}
+      {% set bg_url = 'https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=1600&q=80' %}
+    {% elif 'thunder' in cond or 'storm' in cond %}
+      {% set bg_url = 'https://images.unsplash.com/photo-1505483531331-6f1b8a8c4bda?auto=format&fit=crop&w=1600&q=80' %}
+    {% endif %}
+  {% endif %}
+  
+</head>
+<body class="flex items-center justify-center" style="background: url('{{ bg_url }}') no-repeat center center / cover;">
+  <!-- ...existing code... -->
+  <div class="w-full h-full flex">
+    <!-- Left Section -->
+    <div class="flex-1 flex flex-col justify-center items-start p-16">
+      <h1 class="text-8xl font-semibold shadow-text">
+        {% if weather %}
+          {{ weather.temp_c }}°
+        {% else %}
+          --
+        {% endif %}
+      </h1>
+      <h2 class="text-5xl font-light mt-2 shadow-text">
+        {% if weather %}
+          {{ weather.city }}
+        {% else %}
+          City
+        {% endif %}
+      </h2>
+      <p class="text-gray-200 mt-3 shadow-text">
+        {% if weather %}
+          {{ weather.localtime }}
+        {% else %}
+          --
+        {% endif %}
+      </p>
+      <p class="text-2xl mt-6 flex items-center shadow-text">
+        <span class="mr-2">☁️</span>
+        <span>
+          {% if weather %}
+            {{ weather.condition }}
+          {% else %}
+            Condition
+          {% endif %}
+        </span>
+      </p>
+    </div>
+
+    <!-- Right Section -->
+    <div class="w-96 backdrop p-8 text-gray-100 overflow-y-auto">
+      <!-- Search -->
+      <form method="POST">
+        <input
+          name="city"
+          type="text"
+          placeholder="Search Location..."
+          class="w-full p-3 bg-transparent border-b border-gray-400 text-gray-200 focus:outline-none"
+          required
+        >
+        <button type="submit" class="mt-4 w-full px-6 py-2 bg-blue-600 hover:bg-blue-700 rounded text-white font-semibold shadow">
+          Get Weather
+        </button>
+      </form>
+      {% if error %}
+        <div class="mt-4 text-red-400 text-center">{{ error }}</div>
+      {% endif %}
+      <!-- Weather Details -->
+      <div class="mt-8">
+        <h3 class="uppercase text-xs text-gray-300 mb-2">Weather Details...</h3>
+        <ul class="mt-6 space-y-3 text-sm">
+          <li class="flex justify-between"><span>Temp</span> <span>{% if weather %}{{ weather.temp_c }}° 🌡️{% else %}--{% endif %}</span></li>
+          <li class="flex justify-between"><span>Humidity</span> <span>{% if weather %}{{ weather.humidity }}% 💧{% else %}--{% endif %}</span></li>
+          <li class="flex justify-between"><span>Cloudy</span> <span>{% if weather %}{{ weather.cloud }}% ☁️{% else %}--{% endif %}</span></li>
+          <li class="flex justify-between"><span>Wind</span> <span>{% if weather %}{{ weather.wind_kph }} km/h 🌬️{% else %}--{% endif %}</span></li>
+        </ul>
+      </div>
+      <!-- Historical Data Button -->
+      {% if weather %}
+          <form action="{{ url_for('historical', city=weather['city']) }}" method="get" class="mt-6">
+              <button type="submit" class="w-full px-6 py-2 bg-green-600 hover:bg-green-700 rounded text-white font-semibold shadow">
+                  View Historical Data
+              </button>
+          </form>
+      {% endif %}
+      <!-- About Button -->
+      <div class="mt-6 text-center">
+        <a href="{{ url_for('about') }}" class="inline-block px-6 py-2 bg-gray-700 hover:bg-gray-800 rounded text-white font-semibold shadow">
+            About
+        </a>
+    </div>
+  </div>
+</body>
+</html>
